@@ -1,78 +1,125 @@
 <template>
-  <div class="button-example">
-    <div class="button-row">
-      <el-button>Default</el-button>
-      <el-button type="primary">Primary</el-button>
-      <el-button type="success">Success</el-button>
-      <el-button type="info">Info</el-button>
-      <el-button type="warning">Warning</el-button>
-      <el-button type="danger">Danger</el-button>
+    <div class="login-wrap">
+        <el-form class="login-container" :rules="rules" ref="ruleFormRef" :label-position="labelPosition" label-width="auto" :model="formLabelAlign" style="max-width: 600px">
+            <el-form-item label="用户账号" prop="username">
+                <el-input v-model="formLabelAlign.username" placeholder="请输入账号"/>
+            </el-form-item>
+            <el-form-item label="用户密码" prop="password">
+                <el-input v-model="formLabelAlign.password" type="password" placeholder="请输入密码" show-password clearable/>
+            </el-form-item>
+            <el-form-item label="验证码" prop="code">
+                <el-input v-model="formLabelAlign.code" placeholder="请输入验证码" style="flex:1"/>
+                <div class="code-img">
+                    <h4>px9527</h4>
+                </div>
+            </el-form-item>
+            <el-form-item class="btn-box">
+                <el-checkbox v-model="remember" class="remember" label="记住密码" @change="rememberStatus" size="large"/>
+                <router-link class="link-div" :to="{ path: '/register' }">用户注册</router-link>
+            </el-form-item>
+            <el-form-item class="btn-box">
+                <el-button type="primary" native-type="reset" style="width: 40%;">重置</el-button>
+                <el-button type="success" native-type="submit" style="width: 40%;" @click.prevent="submitForm">登陆</el-button>
+            </el-form-item>
+        </el-form>
     </div>
-
-    <div class="button-row">
-      <el-button plain>Plain</el-button>
-      <el-button type="primary" plain>Primary</el-button>
-      <el-button type="success" plain>Success</el-button>
-      <el-button type="info" plain>Info</el-button>
-      <el-button type="warning" plain>Warning</el-button>
-      <el-button type="danger" plain>Danger</el-button>
-    </div>
-
-    <div class="button-row">
-      <el-button round>Round</el-button>
-      <el-button type="primary" round>Primary</el-button>
-      <el-button type="success" round>Success</el-button>
-      <el-button type="info" round>Info</el-button>
-      <el-button type="warning" round>Warning</el-button>
-      <el-button type="danger" round>Danger</el-button>
-    </div>
-
-    <div class="button-row">
-      <el-button dashed>Dashed</el-button>
-      <el-button type="primary" dashed>Primary</el-button>
-      <el-button type="success" dashed>Success</el-button>
-      <el-button type="info" dashed>Info</el-button>
-      <el-button type="warning" dashed>Warning</el-button>
-      <el-button type="danger" dashed>Danger</el-button>
-    </div>
-
-    <div class="button-row">
-      <el-button :icon="Search" circle />
-      <el-button type="primary" :icon="Edit" circle />
-      <el-button type="success" :icon="Check" circle />
-      <el-button type="info" :icon="Message" circle />
-      <el-button type="warning" :icon="Star" circle />
-      <el-button type="danger" :icon="Delete" circle />
-    </div>
-  </div>
 </template>
 
 <script setup>
-import {
-  Check,
-  Delete,
-  Edit,
-  Message,
-  Search,
-  Star,
-} from '@element-plus/icons-vue'
+import { onMounted,reactive,ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+
+const router = useRouter()
+const labelPosition = ref('right')
+const remember = ref(false)
+const ruleFormRef = ref()
+const formLabelAlign = reactive({
+    username:'',
+    password:'',
+    code:'',
+})
+const rules = reactive({
+    username:[
+        { required:true,message:'请输入用户名',trigger:'blur' },
+    ],
+    password:[
+        { required:true,message:'请输入密码',trigger:'blur' },
+    ],
+    code:[
+        { required:true,message:'请输入验证码',trigger:'blur' },
+    ],
+})
+const submitForm = async()=>{
+    ruleFormRef.value.validate((valid,fields) => {
+        if(valid){
+            ElMessage.success('验证成功')
+            router.push('/main')
+        } else {
+            ElMessage.error('验证失败')
+        }
+    })
+}
+const rememberStatus = (status) => {
+    console.log(status);
+    remember.value = status
+    if (status){
+        localStorage.setItem('formLabelAlign',JSON.stringify({...formLabelAlign,status:remember.value}))
+    } else {
+        localStorage.removeItem('formLabelAlign')
+    }
+}
+onMounted(() => {
+    if (localStorage.getItem('formLabelAlign')){
+        const {username,password,code,status}=JSON.parse(localStorage.getItem('formLabelAlign'))
+        formLabelAlign.username = username
+        formLabelAlign.password = password
+        formLabelAlign.code = code
+        remember.value = status
+    }
+    
+})
 </script>
 
 <style scoped>
-.button-example {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.login-wrap {
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100vh;
+    background-image: url("@/assets/img/login.jpg");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-container {
+    width: 350px;
+    padding: 35px;
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: 0 0 20px 0 #fff;
+}
+.el-input {
+    height: 38px;
 }
 
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
+.code-img {
+    width: 30%;
+    height: 38px;
+    background-color: aquamarine;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
-
-.button-row > * {
-  margin: 0;
+.link-div {
+    color: red;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 10px;
+}
+::v-deep(.btn-box>.el-form-item__content){
+    display: flex;
+    justify-content: space-between;
 }
 </style>
