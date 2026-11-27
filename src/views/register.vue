@@ -84,6 +84,16 @@ const submitForm = ()=>{
                 ElMessage.error('验证码错误')
                 return false;
             }
+            
+            sessionStorage.setItem('registerForm',JSON.stringify({
+                username:formLabelAlign.username,
+                code:formLabelAlign.code,
+                password:formLabelAlign.password,
+                reType:formLabelAlign.reType,
+                age:formLabelAlign.age,
+                gender:formLabelAlign.gender,
+            }))
+
             ElMessage.success(`用户${formLabelAlign.username}，注册成功！`)
             router.push('/login')
         } else {
@@ -95,9 +105,9 @@ const rememberStatus = (status) => {
     console.log(status);
     remember.value = status
     if (status){
-        localStorage.setItem('formLabelAlign',JSON.stringify({...formLabelAlign,status:remember.value}))
+        sessionStorage.setItem('formLabelAlign',JSON.stringify({...formLabelAlign,status:remember.value}))
     } else {
-        localStorage.removeItem('formLabelAlign')
+        sessionStorage.removeItem('formLabelAlign')
     }
 }
 </script>
