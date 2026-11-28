@@ -19,10 +19,60 @@ const router = createRouter({
     },
     {
       path: '/main',
-      name: 'MainIndex',
-      component: () => import('../views/mainIndex.vue')
+      name: 'Main',
+      component: () => import('../views/mainIndex.vue'),
+      redirect: 'self/info'
+    },
+    {
+      path: '/self',
+      name: 'Self',
+      component: () => import('../views/mainIndex.vue'),
+      redirect: 'self/info',
+      children: [
+        {
+          path: 'info',
+          name: 'SelfInfo',
+          component: () => import('../views/self/selfInfo.vue'),
+        },
+        {
+          path: 'pwd',
+          name: 'Editpwd',
+          component: () => import('../views/self/editPwd.vue'),
+        },
+      ]
+    },
+    {
+      path: '/stat',
+      name: '/Stat',
+      component: () => import('../views/mainIndex.vue'),
+      redirect: '/stat/play',
+      children: [
+        {
+          path: 'play',
+          name: 'PlayData',
+          component: () => import('../views/stat/playData.vue'),
+        },
+        {
+          path: 'zan',
+          name: 'zanData',
+          component: () => import('../views/stat/zanData.vue'),
+        },
+      ]
+    },
+    {
+      path: '/video',
+      name: 'Video',
+      component: () => import('../views/mainIndex.vue'),
+      redirect: '/video/manage',
+      children: [
+        {
+          path: 'manage',
+          name: 'VideoManage',
+          component: () => import('../views/videoManage.vue')
+        }
+      ]
     }
-  ],
+  ]
 })
 
 export default router
