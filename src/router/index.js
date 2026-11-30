@@ -57,6 +57,12 @@ const router = createRouter({
           name: 'zanData',
           component: () => import('../views/stat/zanData.vue'),
         },
+        // 👇 新增的分区分析路由
+        {
+          path: 'area',
+          name: 'AreaData',
+          component: () => import('../views/stat/areaData.vue'),
+        },
       ]
     },
     {
@@ -69,6 +75,11 @@ const router = createRouter({
           path: 'manage',
           name: 'VideoManage',
           component: () => import('../views/videoManage.vue')
+        },
+        {
+          path: '/video/edit',
+          name: 'VideoEdit',
+          component: () => import('../views/videoEdit.vue')
         }
       ]
     }

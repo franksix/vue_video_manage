@@ -46,13 +46,19 @@
                 </el-icon>
                 <span>视频点赞数</span>
             </el-menu-item>
+            <!-- 👇 新增：分区分析菜单 -->
+            <el-menu-item index="/stat/area">
+                <el-icon>
+                    <PieChart />
+                </el-icon>
+                <span>分区分析</span>
+            </el-menu-item>
         </el-sub-menu>
     </el-menu>
 </template>
 
 <script setup>
-import { Pointer } from '@element-plus/icons-vue';
-
+import { Pointer, PieChart } from '@element-plus/icons-vue';
 </script>
 
 <style scoped></style>

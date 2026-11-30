@@ -37,13 +37,13 @@
 </template>
 
 <script setup>
-import { onMounted,reactive,ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { registerApi } from '@/api/list.js' // 👈 引入接口
 
 const router = useRouter()
 const labelPosition = ref('right')
-const remember = ref(false)
 const ruleFormRef = ref()
 const formLabelAlign = reactive({
     username:'',
@@ -54,28 +54,18 @@ const formLabelAlign = reactive({
     gender:1,
 })
 const rules = reactive({
-    username:[
-        { required:true,message:'请输入用户名',trigger:'blur' },
-    ],
-    password:[
-        { required:true,message:'请输入密码',trigger:'blur' },
-    ],
-    reType:[
-        { required:true,message:'请输入确认密码',trigger:'blur' },
-    ],
-    age:[
-        { required:true,message:'请输入年龄',trigger:'blur' },
-    ],
-    gender:[
-        { required:true,message:'请选择性别',trigger:'blur' },
-    ],
-    code:[
-        { required:true,message:'请输入验证码',trigger:'blur' },
-    ],
+    username:[{ required:true,message:'请输入用户名',trigger:'blur' }],
+    password:[{ required:true,message:'请输入密码',trigger:'blur' }],
+    reType:[{ required:true,message:'请输入确认密码',trigger:'blur' }],
+    age:[{ required:true,message:'请输入年龄',trigger:'blur' }],
+    gender:[{ required:true,message:'请选择性别',trigger:'blur' }],
+    code:[{ required:true,message:'请输入验证码',trigger:'blur' }],
 })
-const submitForm = ()=>{
-    ruleFormRef.value.validate((valid,fields) => {
-        if(valid){
+
+// 👇 核心修改：调后端注册接口
+const submitForm = () => {
+    ruleFormRef.value.validate(async (valid) => {
+        if (valid) {
             if (formLabelAlign.password !== formLabelAlign.reType) {
                 ElMessage.error("两次密码输入不一致")
                 return false;
@@ -85,76 +75,31 @@ const submitForm = ()=>{
                 return false;
             }
             
-            sessionStorage.setItem('registerForm',JSON.stringify({
-                username:formLabelAlign.username,
-                code:formLabelAlign.code,
-                password:formLabelAlign.password,
-                reType:formLabelAlign.reType,
-                age:formLabelAlign.age,
-                gender:formLabelAlign.gender,
-            }))
-
-            ElMessage.success(`用户${formLabelAlign.username}，注册成功！`)
-            router.push('/login')
+            try {
+                const res = await registerApi(formLabelAlign)
+                if (res.data.code === 200) {
+                    ElMessage.success(`用户 ${formLabelAlign.username}，注册成功！`)
+                    router.push('/login')
+                } else {
+                    ElMessage.error(res.data.message)
+                }
+            } catch (error) {
+                ElMessage.error('网络请求失败')
+            }
         } else {
-            ElMessage.error('验证失败')
+            ElMessage.error('表单填写有误')
         }
     })
-}
-const rememberStatus = (status) => {
-    console.log(status);
-    remember.value = status
-    if (status){
-        sessionStorage.setItem('formLabelAlign',JSON.stringify({...formLabelAlign,status:remember.value}))
-    } else {
-        sessionStorage.removeItem('formLabelAlign')
-    }
 }
 </script>
 
 <style scoped>
-.login-wrap {
-    box-sizing: border-box;
-    width: 100vw;
-    height: 100vh;
-    background-image: url("@/assets/img/login.jpg");
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.login-container {
-    width: 350px;
-    padding: 35px;
-    background-color: white;
-    border-radius: 6px;
-    box-shadow: 0 0 20px 0 #fff;
-}
-.el-input {
-    height: 38px;
-}
-
-.code-img {
-    width: 30%;
-    height: 38px;
-    background-color: aquamarine;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.link-div {
-    color: red;
-    text-decoration: none;
-    font-family: sans-serif;
-    font-size: 10px;
-}
-::v-deep(.btn-box>.el-form-item__content){
-    display: flex;
-    justify-content: space-between;
-}
-::v-deep(.tologin>.el-form-item__content) {
-    display: flex;
-    justify-content: flex-end;
-}
+/* 原样式全部保留 */
+.login-wrap { box-sizing: border-box; width: 100vw; height: 100vh; background-image: url("@/assets/img/login.jpg"); background-size: 100% 100%; background-repeat: no-repeat; display: flex; justify-content: center; align-items: center; }
+.login-container { width: 350px; padding: 35px; background-color: white; border-radius: 6px; box-shadow: 0 0 20px 0 #fff; }
+.el-input { height: 38px; }
+.code-img { width: 30%; height: 38px; background-color: aquamarine; display: flex; justify-content: center; align-items: center; }
+.link-div { color: red; text-decoration: none; font-family: sans-serif; font-size: 10px; }
+::v-deep(.btn-box>.el-form-item__content){ display: flex; justify-content: space-between; }
+::v-deep(.tologin>.el-form-item__content) { display: flex; justify-content: flex-end; }
 </style>

@@ -1,46 +1,75 @@
 <template>
     <div class="header-box">
+        <!-- 左侧：网站名称 -->
         <div class="title">
-            <el-avatar src="https://gamecms-res-hw.sl916.com/official_website_resource/60001/4/PICTURE/20261103/pc-8_af2a8dfa52f84a18a0b9191e2c420eab.jpg" />
-            <span style="margin-left: 10px;">frank个人视频网站</span>
+            <span class="site-name">frank个人视频网站</span>
         </div>
-        <el-dropdown>
-            <span class="el-dropdown-link">
-                Dropdown List<el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-                <el-dropdown-menu>
-                    <el-dropdown-item :icon="User">个人中心</el-dropdown-item>
-                    <el-dropdown-item :icon="EditPen">修改密码</el-dropdown-item>
-                    <el-dropdown-item :icon="SwitchButton">安全退出</el-dropdown-item>
-                </el-dropdown-menu>
-            </template>
-        </el-dropdown>
+        
+        <!-- 右侧：退出登录按钮 -->
+        <div class="right-action">
+            <el-button type="danger" plain size="small" @click="handleLogout">
+                退出登录
+            </el-button>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { ArrowDown, EditPen, SwitchButton, User } from '@element-plus/icons-vue';
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
+const router = useRouter()
+
+// 退出登录逻辑
+const handleLogout = async () => {
+    try {
+        await ElMessageBox.confirm('确定要退出登录吗？', '系统提示', {
+            confirmButtonText: '确定退出',
+            cancelButtonText: '取消',
+            type: 'warning',
+        })
+        
+        // 1. 清除本地存储的登录凭证
+        localStorage.removeItem('username') 
+        sessionStorage.clear() 
+        
+        // 2. 提示成功
+        ElMessage.success('已安全退出')
+        
+        // 3. 跳转回登录页
+        router.push('/login')
+        
+    } catch (error) {
+        // 用户点击了取消
+        ElMessage.info('已取消')
+    }
+}
 </script>
 
 <style scoped>
 .header-box {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    background-color: #334157;
-    color: white;
-    padding: 0 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    height: 100%;
+    padding: 0 20px;
+    background-color: #334157;
 }
+
 .title {
     display: flex;
     align-items: center;
 }
-.el-dropdown{
-    color: white;
+
+.site-name {
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff; 
+    letter-spacing: 2px;
+}
+
+.right-action {
+    display: flex;
+    align-items: center;
 }
 </style>
